@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"bookstore/models"
+	"ginExample/models"
 )
 
 var (

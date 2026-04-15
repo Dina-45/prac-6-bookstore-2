@@ -5,20 +5,20 @@ import (
 	"sort"
 	"strings"
 
-	"bookstore/models"
+	"ginExample/models"
 
 	"github.com/gin-gonic/gin"
 )
 
-type CategoryRequest struct {
+type AuthorRequest struct {
 	Name string `json:"name"`
 }
 
-func GetCategories(c *gin.Context) {
+func GetAuthors(c *gin.Context) {
 	mu.RLock()
-	items := make([]models.Category, 0, len(categories))
-	for _, cat := range categories {
-		items = append(items, cat)
+	items := make([]models.Author, 0, len(authors))
+	for _, a := range authors {
+		items = append(items, a)
 	}
 	mu.RUnlock()
 
@@ -26,8 +26,8 @@ func GetCategories(c *gin.Context) {
 	c.JSON(http.StatusOK, items)
 }
 
-func CreateCategory(c *gin.Context) {
-	var req CategoryRequest
+func CreateAuthor(c *gin.Context) {
+	var req AuthorRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid json body"})
 		return
@@ -42,13 +42,13 @@ func CreateCategory(c *gin.Context) {
 	mu.Lock()
 	defer mu.Unlock()
 
-	for _, cat := range categories {
-		if strings.EqualFold(cat.Name, req.Name) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "category already exists"})
+	for _, a := range authors {
+		if strings.EqualFold(a.Name, req.Name) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "author already exists"})
 			return
 		}
 	}
 
-	category := addCategoryLocked(req.Name)
-	c.JSON(http.StatusCreated, category)
+	author := addAuthorLocked(req.Name)
+	c.JSON(http.StatusCreated, author)
 }

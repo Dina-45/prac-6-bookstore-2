@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"bookstore/models"
+	"ginExample/models"
 
 	"github.com/gin-gonic/gin"
 )
@@ -42,7 +42,6 @@ func toBookResponseLocked(b models.Book) BookResponse {
 func getPagination(c *gin.Context) (int, int) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-
 	if page < 1 {
 		page = 1
 	}
@@ -60,7 +59,6 @@ func GetBooks(c *gin.Context) {
 
 	mu.RLock()
 	items := make([]BookResponse, 0, len(books))
-
 	for _, b := range books {
 		authorName := getAuthorNameLocked(b.AuthorID)
 		categoryName := getCategoryNameLocked(b.CategoryID)
@@ -74,7 +72,6 @@ func GetBooks(c *gin.Context) {
 		if titleFilter != "" && !containsIgnoreCase(b.Title, titleFilter) {
 			continue
 		}
-
 		items = append(items, toBookResponseLocked(b))
 	}
 	mu.RUnlock()
@@ -205,8 +202,7 @@ func UpdateBook(c *gin.Context) {
 	mu.Lock()
 	defer mu.Unlock()
 
-	_, ok := books[id]
-	if !ok {
+	if _, ok := books[id]; !ok {
 		c.JSON(http.StatusNotFound, gin.H{"error": "book not found"})
 		return
 	}
